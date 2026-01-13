@@ -1,0 +1,30 @@
+# OAuth credentials - NEVER commit these
+client_credentials.json
+aws_secret.json
+*.json
+
+# Python virtual environment
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Lambda deployment packages
+*.zip
+lambda-deployment.zip
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp
