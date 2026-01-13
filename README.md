@@ -1,25 +1,46 @@
 # Google Drive to S3 Backup
 
-AWS Lambda function that automatically backs up Google Drive files to Amazon S3 using incremental sync.
+AWS Lambda function that automatically backs up Google Drive files to Amazon S3.
 
 ## Overview
 
-This system monitors Google Drive for changes and efficiently backs up files to S3, converting Google Workspace documents to standard Office formats while preserving folder structure.
+This system backs up files from a specific Google Drive folder to S3 on a daily schedule. Two implementations are available: a simple folder sync (currently deployed) and an advanced incremental sync (available for future enhancement).
 
-## Features
+## Current Implementation (Simple Version)
 
-- **Incremental Sync**: Uses Google Drive Changes API to only process modified files
-- **Format Conversion**: Converts Google Docs/Sheets/Slides to .docx/.xlsx/.pptx
+**File:** `lambda_function.py`
+
+### Features
+- **Folder Sync**: Backs up specific "Mac Backup" folder from Google Drive
+- **Scheduled Execution**: Runs daily at 6 AM Eastern via CloudWatch Events
+- **Duplicate Prevention**: Checks if files exist in S3 before uploading
 - **Folder Structure**: Maintains original Drive folder hierarchy in S3
 - **Secure Storage**: Credentials stored in AWS Secrets Manager
-- **State Management**: Tracks sync progress via SSM Parameter Store
-- **Duplicate Prevention**: Stable S3 keys prevent file duplication
+- **Binary Files Only**: Skips Google Workspace files (Docs, Sheets, Slides)
 
-## Architecture
+### Architecture (Current)
 
 ![Architecture Diagram](google-to-s3-architecture.svg)
 
-The system follows this flow:
+The current system follows this flow:
+1. **CloudWatch Events** triggers Lambda daily at 6 AM Eastern
+2. **Lambda** authenticates using credentials from **Secrets Manager**
+3. **Lambda** scans "Mac Backup" folder in **Google Drive**
+4. **Lambda** downloads files that don't already exist in **S3**
+5. **Lambda** uploads files to **S3** maintaining folder structure
+
+## Future Enhancement (Advanced Version)
+
+**File:** `drive_to_s3_backup.py`
+
+### Additional Features
+- **Incremental Sync**: Uses Google Drive Changes API to only process modified files
+- **Format Conversion**: Converts Google Docs/Sheets/Slides to .docx/.xlsx/.pptx
+- **State Management**: Tracks sync progress via SSM Parameter Store
+- **Stable S3 Keys**: Prevents file duplication with consistent naming
+- **Full Drive Sync**: Can sync entire Drive, not just specific folders
+
+### Advanced Architecture Flow
 1. **CloudWatch Events** triggers Lambda on schedule
 2. **Lambda** authenticates using credentials from **Secrets Manager**
 3. **Lambda** checks **SSM Parameter Store** for last sync state
