@@ -17,13 +17,15 @@ This system monitors Google Drive for changes and efficiently backs up files to 
 
 ## Architecture
 
-```
-Google Drive → Lambda Function → S3 Bucket
-                    ↓
-              Secrets Manager (OAuth)
-                    ↓
-              SSM Parameter (State)
-```
+![Architecture Diagram](google-to-s3-architecture.svg)
+
+The system follows this flow:
+1. **CloudWatch Events** triggers Lambda on schedule
+2. **Lambda** authenticates using credentials from **Secrets Manager**
+3. **Lambda** checks **SSM Parameter Store** for last sync state
+4. **Lambda** queries **Google Drive Changes API** for modified files
+5. **Lambda** downloads and converts files, then uploads to **S3**
+6. **Lambda** updates sync state in **SSM Parameter Store**
 
 ## Quick Start
 
